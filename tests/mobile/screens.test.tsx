@@ -37,6 +37,37 @@ it("offers a folder picker before starting the server", () => {
   expect(toggle).not.toHaveBeenCalled();
 });
 
+it("reviews access and transport before saving onboarding changes", async () => {
+  const save = jest.fn().mockResolvedValue(undefined),
+    onSkip = jest.fn();
+  render(
+    <DashboardScreen
+      c={{ ...settings, folder: "Test" }}
+      s={statusSchema.parse(stopped)}
+      guided
+      onSkip={onSkip}
+      save={save}
+      pick={jest.fn()}
+      toggle={jest.fn()}
+      nav={jest.fn()}
+    />,
+  );
+  fireEvent.press(screen.getByText("Upload"));
+  fireEvent.press(screen.getByText("Continue"));
+  fireEvent.press(screen.getByText("SFTP"));
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.press(screen.getByText("Save and go to Home"));
+  });
+  expect(save).toHaveBeenCalledWith({
+    ...settings,
+    folder: "Test",
+    access: "Upload",
+    mode: "SFTP",
+  });
+  expect(onSkip).toHaveBeenCalled();
+});
+
 it("masks credentials again and excludes passwords from QR codes", () => {
   jest.useFakeTimers();
   render(
@@ -49,12 +80,18 @@ it("masks credentials again and excludes passwords from QR codes", () => {
     />,
   );
   fireEvent.press(screen.getByText("Show QR code"));
-  expect(screen.getByText("ftps://serveftp@192.0.2.3:2121")).toBeTruthy();
+  expect(screen.getAllByText("ftps://serveftp@192.0.2.3:2121")).toHaveLength(2);
   expect(screen.queryByText(settings.password)).toBeNull();
   fireEvent.press(screen.getByLabelText("Show or hide password"));
   expect(screen.getByText(settings.password)).toBeTruthy();
   act(() => jest.advanceTimersByTime(15000));
   expect(screen.queryByText(settings.password)).toBeNull();
+  fireEvent.press(screen.getAllByText("SFTP").at(-1)!);
+  expect(screen.getAllByText("sftp://serveftp@192.0.2.3:2222")).toHaveLength(2);
+  fireEvent.press(screen.getByText("Verify server identity"));
+  expect(screen.getByText("SSH host key")).toBeTruthy();
+  fireEvent.press(screen.getByText("Close"));
+  expect(screen.queryByLabelText("Show or hide password")).toBeNull();
 });
 
 it("requires explicit confirmation for full access", () => {

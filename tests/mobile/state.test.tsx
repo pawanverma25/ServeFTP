@@ -1,9 +1,10 @@
+import { useRates } from "@store/ServerProvider";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { AppState, PermissionsAndroid, Platform } from "react-native";
 import { ServerProvider, useServer } from "@store";
 import { permissions } from "@services";
 import { ServeModule } from "../mocks/serve";
-import { settings, stopped } from "../fixtures/server";
+import { settings, stopped, online } from "../fixtures/server";
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -39,5 +40,25 @@ it("consumes the tile request once and refreshes settings after picking a folder
   });
   expect(result.current.settings?.folder).toBe("Test");
   expect(result.current.preferencesRequested).toBe(false);
+  unmount();
+});
+
+it("samples live rates and resets the graph when sharing ends", async () => {
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
+    (listener as (state: string) => void)("active");
+    return { remove: jest.fn() };
+  });
+  ServeModule.status
+    .mockResolvedValueOnce(JSON.stringify(online))
+    .mockResolvedValueOnce(JSON.stringify({ ...online, up: 1025 }));
+  const { result, unmount } = renderHook(
+    () => ({ server: useServer(), rates: useRates("up") }),
+    { wrapper: ServerProvider },
+  );
+  await waitFor(() => expect(result.current.server.status?.up).toBe(1));
+  act(() => result.current.server.refresh());
+  await waitFor(() => expect(result.current.rates[0]).toBeGreaterThan(0));
+  act(() => result.current.server.refresh());
+  await waitFor(() => expect(result.current.rates).toHaveLength(0));
   unmount();
 });

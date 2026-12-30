@@ -16,8 +16,11 @@ export function LogsScreen({ status }: { status: State }) {
   return (
     <>
       <Card>
-        <View style={{ ...row, justifyContent: "space-between" }}>
-          <T bold>{entries.length} events</T>
+        <View style={{ ...row, flexWrap: "wrap", justifyContent: "space-between" }}>
+          <T bold>
+            {entries.length} {entries.length === 1 ? "event" : "events"}
+          </T>
+          <ExportActions entries={entries} />
           <Btn icon={paused ? Play : Pause} action={() => pause(!paused)}>
             {paused ? "Resume" : "Pause"}
           </Btn>
@@ -31,10 +34,34 @@ export function LogsScreen({ status }: { status: State }) {
           }}
           categories={categories}
         />
-        <ExportActions entries={entries} />
+      </Card>
+      <Card>
+        <T bold>Event history · UTC</T>
         <T size={13} color={t.muted}>
-          Exports include all matching entries. Database ·{" "}
-          {(status.usage / 1048576).toFixed(2)} MB
+          {entries.length
+            ? "Tap an event to see local time or copy it."
+            : "No matching events."}
+        </T>
+        {entries.slice(0, limit).map((e, i) => {
+          const day = new Date(e.time).toISOString().slice(0, 10);
+          return (
+            <View key={e.time + "-" + i} style={{ gap: 12 }}>
+              {(!i ||
+                new Date(entries[i - 1].time).toISOString().slice(0, 10) !== day) && (
+                <T bold size={13} color={t.muted}>
+                  {day}
+                </T>
+              )}
+              <LogEntry entry={e} />
+            </View>
+          );
+        })}
+        {entries.length > limit && <Btn action={() => more(limit + 50)}>Show more</Btn>}
+      </Card>
+      <Card>
+        <T bold>Diagnostics</T>
+        <T size={13} color={t.muted}>
+          Database · {(status.usage / 1048576).toFixed(2)} MB
         </T>
         <Btn action={() => run(() => api.option("verbose"))}>
           {status.verbose ? "Disable verbose logs" : "Verbose logs for 15 minutes"}
@@ -51,16 +78,6 @@ export function LogsScreen({ status }: { status: State }) {
         >
           Clear logs
         </Btn>
-      </Card>
-      <Card>
-        <T bold>Event history</T>
-        <T size={13} color={t.muted}>
-          {entries.length ? "Tap an event for details and copy." : "No matching events."}
-        </T>
-        {entries.slice(0, limit).map((e, i) => (
-          <LogEntry key={e.time + "-" + i} entry={e} />
-        ))}
-        {entries.length > limit && <Btn action={() => more(limit + 50)}>Show more</Btn>}
       </Card>
     </>
   );

@@ -8,3 +8,5 @@ The app shell owns navigation and providers. Feature views consume typed hooks a
 4. Android updates system controls from service state. Closing the UI leaves the service active. Stopping closes connections and listeners.
 
 See the [design decisions](../decisions/README.md) and [security boundaries](../security/README.md).
+
+Live snapshots include client `ElapsedMS` and file `elapsedMs` measured with the engine clock. Both fields are optional for older engines. They are never persisted. Ship the updated AAR and JavaScript together because earlier clients strictly validate snapshot keys.

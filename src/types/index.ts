@@ -35,12 +35,14 @@ const count = z.int().nonnegative();
 const clientSchema = z.strictObject({
   ID: z.string(),
   IP: z.string(),
+  ElapsedMS: count.optional(),
   Protocol: z.enum(["SFTP", "FTPS"]),
 });
 const transferSchema = z.strictObject({
   name: z.string(),
   write: z.boolean(),
   bytes: count,
+  elapsedMs: count.optional(),
   size: z.int(),
 });
 

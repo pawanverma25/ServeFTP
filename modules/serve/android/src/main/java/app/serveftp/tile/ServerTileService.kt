@@ -15,18 +15,10 @@ open class ServerTileService : TileService() {
         qsTile?.apply {
             state = if (ServerController.running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             label = "ServeFTP"
-            if (Build.VERSION.SDK_INT >=
-                29
-            ) {
-                subtitle =
-                    if (ServerController.server != null) {
-                        ServerController.address
-                    } else if (ServerController.running) {
-                        "Starting"
-                    } else {
-                        "Off"
-                    }
-            }
+            val status = ServerController.status(SettingsRepository.isReady(this@ServerTileService))
+            contentDescription = "ServeFTP, $status"
+            if (Build.VERSION.SDK_INT >= 29) subtitle = status
+            if (Build.VERSION.SDK_INT >= 30) stateDescription = status
             updateTile()
         }
     }

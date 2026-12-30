@@ -21,7 +21,11 @@ internal object ServerNotification {
         return Notification
             .Builder(context, "share")
             .setSmallIcon(R.drawable.ic_serve)
-            .setContentTitle("ServeFTP")
+            .setContentTitle("Secure file sharing")
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setCategory(Notification.CATEGORY_SERVICE)
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(context, 0, launch(context), flags))
@@ -29,7 +33,7 @@ internal object ServerNotification {
                 Notification.Action
                     .Builder(
                         null,
-                        "Stop",
+                        "Stop sharing",
                         PendingIntent.getService(context, 1, Intent(context, Sharing::class.java).setAction("stop"), flags),
                     ).build(),
             ).build()

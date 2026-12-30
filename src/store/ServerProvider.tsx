@@ -9,6 +9,17 @@ import { useForegroundPoll } from "../hooks";
 import { api, permissions } from "../services";
 import type { Settings, SettingsDraft, State } from "../types";
 
+type Sample = { time: number; up: number; down: number };
+const TrafficContext = createContext<Sample[]>([]);
+export function useRates(key: "up" | "down") {
+  const history = useContext(TrafficContext);
+  return history
+    .slice(1)
+    .map(
+      (p, i) =>
+        (1000 * (p[key] - history[i][key])) / Math.max(1, p.time - history[i].time),
+    );
+}
 type ServerContextValue = {
   settings?: Settings;
   status?: State;
@@ -25,6 +36,7 @@ type ServerContextValue = {
 const ServerContext = createContext<ServerContextValue | null>(null);
 
 export function ServerProvider({ children }: PropsWithChildren) {
+  const [history, append] = useState<Sample[]>([]);
   const [settings, setSettings] = useState<Settings>();
   const [status, setStatus] = useState<State>();
   const [error, setError] = useState<string>();
@@ -42,6 +54,20 @@ export function ServerProvider({ children }: PropsWithChildren) {
     (next) => {
       setError(undefined);
       setStatus(next);
+      const now = { time: Date.now(), up: next.up, down: next.down };
+      append((prev) => {
+        const last = prev.at(-1);
+        if (!next.clients) return [];
+        if (
+          !last ||
+          last.up > now.up ||
+          last.down > now.down ||
+          now.time - last.time > 6000
+        )
+          return [now];
+        return [...prev.slice(-20), now];
+      });
+
       if (next.preferences) requestPreferences(true);
     },
     () => {
@@ -87,7 +113,7 @@ export function ServerProvider({ children }: PropsWithChildren) {
         toggle,
       }}
     >
-      {children}
+      <TrafficContext.Provider value={history}>{children}</TrafficContext.Provider>
     </ServerContext.Provider>
   );
 }

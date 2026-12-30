@@ -9,3 +9,7 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("lucide-react-native", () => new Proxy({}, { get: () => () => null }));
+
+jest.mock("expo-haptics", () => ({
+  selectionAsync: jest.fn().mockResolvedValue(undefined),
+}));

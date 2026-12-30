@@ -13,8 +13,10 @@ import app.serveftp.server.ServerController.address
 import app.serveftp.server.ServerController.ports
 import app.serveftp.server.ServerController.problem
 import app.serveftp.server.ServerController.refresh
+import app.serveftp.server.ServerController.refreshWidgets
 import app.serveftp.server.ServerController.running
 import app.serveftp.server.ServerController.server
+import app.serveftp.server.ServerController.stats
 import app.serveftp.server.ServerController.worker
 import app.serveftp.storage.DocumentTreeAdapter
 import app.serveftp.storage.SettingsRepository
@@ -39,6 +41,9 @@ open class SharingService : Service() {
     private var idleSince = 0L
     private var auto = 0
     private var count = -1
+    private var previousTime = 0L
+    private var previousUp = 0L
+    private var previousDown = 0L
 
     override fun onBind(i: Intent?) = null
 
@@ -98,14 +103,28 @@ open class SharingService : Service() {
     private fun tick() {
         val snapshot = JSONObject(server?.snapshot() ?: return)
         val n = snapshot.getJSONArray("clients").length()
+        val now = SystemClock.elapsedRealtime()
+        val elapsed = if (previousTime == 0L) 0L else now - previousTime
+        val up = snapshot.getLong("up")
+        val down = snapshot.getLong("down")
+        val upload = speed(up - previousUp, elapsed)
+        val download = speed(down - previousDown, elapsed)
+        previousUp = up
+        previousDown = down
+        previousTime = now
+        val summary = connectionSummary(n)
+        val next = "$summary\n↑ $upload    ↓ $download"
+        val changed = stats != next
+        stats = next
         if (n != count) {
             count = n
             getSystemService(
                 NotificationManager::class.java,
-            ).notify(42, ServerNotification.create(this, address + " · " + n + " connected"))
+            ).notify(42, ServerNotification.create(this, summary))
             refresh(this)
+        } else if (changed) {
+            refreshWidgets(this)
         }
-        val now = SystemClock.elapsedRealtime()
         if (n > 0 || idleSince == 0L) idleSince = now
         val reason = shutdownReason(address in NetworkMonitor.addresses(), auto, now - idleSince)
         if (reason != null) {
@@ -123,6 +142,7 @@ open class SharingService : Service() {
         val old = server
         server = null
         running = false
+        stats = ""
         worker.execute {
             old?.stop()
             LogRepository.log(this, "INFO", "Server", "Stopped")

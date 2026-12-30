@@ -35,12 +35,18 @@ it("navigates and filters diagnostics", async () => {
   fireEvent.changeText(screen.getByLabelText("Search messages or category"), "login");
   expect(screen.queryByText("Opened")).toBeNull();
   fireEvent.press(screen.getByText("Login rejected"));
+  expect(screen.getByText("Copy event")).toBeTruthy();
+  fireEvent.press(screen.getByText("Export"));
+  expect(screen.getByText("Export 1 event")).toBeTruthy();
+  fireEvent.press(screen.getByText("Cancel"));
+  fireEvent.press(screen.getByText("Reset filters"));
+  expect(screen.getByText("Opened")).toBeTruthy();
+  fireEvent.press(screen.getByText("Clear logs"));
   expect(dialog).toHaveBeenCalledWith(
-    "Auth",
-    expect.stringContaining("Login rejected"),
+    "Clear local logs?",
+    expect.any(String),
     expect.any(Array),
   );
-  fireEvent.press(screen.getByText("Clear logs"));
   expect(ServeModule.clear).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText("Settings"));
   expect(screen.getByText("Sharing")).toBeTruthy();

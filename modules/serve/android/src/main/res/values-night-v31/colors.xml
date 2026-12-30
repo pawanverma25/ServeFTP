@@ -1,0 +1,4 @@
+<resources>
+  <color name="serve_surface">@android:color/system_accent1_900</color>
+  <color name="serve_ink">@android:color/system_accent1_100</color>
+</resources>

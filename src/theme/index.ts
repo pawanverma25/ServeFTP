@@ -9,6 +9,9 @@ export const Theme = createContext({
   a: "#087C68",
   on: "#fff",
   gap: 18,
+  tint: "#DDF1ED",
+  danger: "#AB2828",
+  success: "#08624A",
 });
 export const useT = () => useContext(Theme);
 export const row = {
@@ -18,7 +21,7 @@ export const row = {
 } as const;
 
 export function theme(c: Pick<Settings, "theme" | "compact" | "accent">, dark: boolean) {
-  const a = c.accent;
+  const a = /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : "#087C68";
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(a.slice(i, i + 2), 16) / 255)
     .map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4));
@@ -26,11 +29,14 @@ export function theme(c: Pick<Settings, "theme" | "compact" | "accent">, dark: b
   return {
     a,
     on,
-    gap: c.compact ? 12 : 19,
+    gap: c.compact ? 12 : 16,
+    tint: a + (dark ? "29" : "16"),
+    danger: dark ? "#FFABA6" : "#AB2828",
+    success: dark ? "#7EE8BB" : "#08624A",
     ...(dark
       ? {
           bg: c.theme === "AMOLED" ? "#000000" : "#0D161B",
-          panel: "#18242B",
+          panel: c.theme === "AMOLED" ? "#101010" : "#18242B",
           ink: "#F6F9FA",
           muted: "#B0BFC7",
           line: "#32434A",

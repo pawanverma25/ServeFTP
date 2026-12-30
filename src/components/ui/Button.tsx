@@ -12,7 +12,7 @@ type Props = PropsWithChildren<{
 }>;
 export function Btn({ children, action, primary, icon: Icon, danger, disabled }: Props) {
   const t = useT();
-  const color = primary ? t.on : danger ? "#D94B49" : t.ink;
+  const color = primary ? t.on : danger ? t.danger : t.ink;
   return (
     <Pressable
       disabled={disabled}
@@ -25,12 +25,19 @@ export function Btn({ children, action, primary, icon: Icon, danger, disabled }:
         borderRadius: radius.button,
         backgroundColor: primary ? t.a : t.bg,
         paddingHorizontal: 15,
-        minHeight: 46,
+        flexShrink: 1,
+        paddingVertical: 8,
+        minHeight: 48,
         opacity: disabled ? 0.4 : pressed ? 0.65 : 1,
       })}
     >
       {Icon && <Icon color={color} size={18} />}
-      <T color={color} bold size={typography.button}>
+      <T
+        style={{ flexShrink: 1, textAlign: "center" }}
+        color={color}
+        bold
+        size={typography.button}
+      >
         {children}
       </T>
     </Pressable>

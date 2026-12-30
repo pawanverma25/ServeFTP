@@ -24,6 +24,17 @@ internal object ServerController {
     @Volatile var address = ""
 
     @Volatile var ports = ""
+
+    @Volatile var stats = ""
+
+    fun status(ready: Boolean) =
+        when {
+            server != null -> "On"
+            running -> "Starting…"
+            !ready -> "Set up"
+            else -> "Off"
+        }
+
     val worker = Executors.newSingleThreadExecutor()
 
     fun launch(c: Context) = c.packageManager.getLaunchIntentForPackage(c.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -49,6 +60,10 @@ internal object ServerController {
 
     fun refresh(c: Context) {
         TileService.requestListeningState(c, ComponentName(c, SwitchTile::class.java))
+        refreshWidgets(c)
+    }
+
+    fun refreshWidgets(c: Context) {
         val m = AppWidgetManager.getInstance(c)
         Widget().onUpdate(c, m, m.getAppWidgetIds(ComponentName(c, Widget::class.java)))
     }

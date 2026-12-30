@@ -1,4 +1,4 @@
-import { Btn, Card, Chips, T } from "@components/ui";
+import { Btn, Chips, T } from "@components/ui";
 import { CopyableValue } from "@components/feedback/CopyableValue";
 import { api, run, permissions } from "@services";
 import type { State } from "@domain";
@@ -14,10 +14,7 @@ export function NetworkCard({
 }) {
   const t = useT();
   return (
-    <Card>
-      <T bold size={19}>
-        Network
-      </T>
+    <>
       <Chips
         items={["Automatic", ...s.ips]}
         value={host || "Automatic"}
@@ -42,6 +39,6 @@ export function NetworkCard({
       {s.hotspot && (
         <CopyableValue secret label="Hotspot name · password" value={s.hotspot} />
       )}
-    </Card>
+    </>
   );
 }

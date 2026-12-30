@@ -68,6 +68,7 @@ class ServeModule : Module() {
                         } else {
                             val label = SettingsRepository.chooseFolder(ctx, uri, (result.data?.flags ?: 1) and 3)
                             LogRepository.log(ctx, "INFO", "Storage", "Folder selected")
+                            ServerController.refresh(ctx)
                             p?.resolve(label)
                         }
                     } catch (e: Exception) {

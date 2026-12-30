@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Pressable, AppState } from "react-native";
+import { View, Pressable, AppState, ToastAndroid } from "react-native";
 import { Eye, EyeOff, Check, Copy } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { T } from "@components/ui";
@@ -51,7 +51,7 @@ export function CopyableValue({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Show or hide password"
-          hitSlop={10}
+          style={{ padding: 14 }}
           onPress={() => reveal(!show)}
         >
           <Visibility color={t.muted} size={20} />
@@ -60,11 +60,12 @@ export function CopyableValue({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={"Copy " + label}
-        style={{ padding: 8 }}
+        style={{ padding: 15 }}
         onPress={() =>
           run(async () => {
             await Clipboard.setStringAsync(value);
             copy(true);
+            ToastAndroid.show("Copied to clipboard", ToastAndroid.SHORT);
           })
         }
       >

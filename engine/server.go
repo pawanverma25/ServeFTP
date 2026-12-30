@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"sync"
+	"time"
 
 	ftp "github.com/fclairamb/ftpserverlib"
 )
@@ -14,6 +15,8 @@ import (
 type client struct {
 	ID, Protocol, IP string
 	conn             io.Closer
+	started          time.Time
+	ElapsedMS        int64
 }
 
 // Server owns both listeners, their shared session limit and live transfer state.
@@ -42,7 +45,7 @@ func (s *Server) add(protocol string, a net.Addr, c io.Closer) string {
 	s.seq++
 	id := fmt.Sprint(s.seq)
 	ip, _, _ := net.SplitHostPort(a.String())
-	s.clients[id] = client{id, protocol, ip, c}
+	s.clients[id] = client{id, protocol, ip, c, time.Now(), 0}
 	s.bridge.Log("INFO", protocol, "Connected")
 	return id
 }
@@ -87,11 +90,12 @@ func (s *Server) Snapshot() string {
 	defer s.Unlock()
 	a := []client{}
 	for _, c := range s.clients {
+		c.ElapsedMS = time.Since(c.started).Milliseconds()
 		a = append(a, c)
 	}
 	files := []map[string]any{}
 	for h := range s.files {
-		files = append(files, map[string]any{"bytes": h.bytes, "size": h.m.Size(), "write": h.write, "name": h.m.Name()})
+		files = append(files, map[string]any{"elapsedMs": time.Since(h.start).Milliseconds(), "bytes": h.bytes, "size": h.m.Size(), "write": h.write, "name": h.m.Name()})
 	}
 	j, _ := json.Marshal(map[string]any{"clients": a, "up": s.Upload, "down": s.Download, "active": len(s.files), "files": files, "tls": s.Fingerprint, "ssh": s.SSH})
 	return string(j)

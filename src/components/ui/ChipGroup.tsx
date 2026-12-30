@@ -15,7 +15,9 @@ export function Chips({ items, value, set }: Props) {
           style={{
             backgroundColor: item === value ? t.a : t.bg,
             paddingHorizontal: 13,
-            paddingVertical: 10,
+            minHeight: 48,
+            justifyContent: "center",
+            paddingVertical: 8,
             borderRadius: radius.card,
           }}
         >

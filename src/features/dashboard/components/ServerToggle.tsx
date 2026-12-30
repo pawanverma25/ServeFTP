@@ -1,113 +1,101 @@
 import { useState } from "react";
-import { View, Pressable, Animated, AccessibilityInfo } from "react-native";
-import { Power, FolderOpen, Wifi } from "lucide-react-native";
-import { T } from "@components/ui";
-import { row, useT, motion, spacing } from "@theme";
+import {
+  View,
+  Pressable,
+  Animated,
+  AccessibilityInfo,
+  ActivityIndicator,
+} from "react-native";
+import { Power, Wifi, WifiOff } from "lucide-react-native";
+import { T, Card } from "@components/ui";
+import { row, useT, motion } from "@theme";
 import type { Settings, State } from "@domain";
 import { TransferStatistics } from "./TransferStatistics";
+
 export function ServerToggle({
   c,
   s,
   toggle,
-  pick,
   protocols,
   host,
 }: {
   c: Settings;
   s: State;
   toggle: () => void;
-  pick: () => void;
   protocols: string[];
   host: string;
 }) {
   const t = useT();
   const active = !!s.clients;
   const [scale] = useState(() => new Animated.Value(1));
-  const action = !c.folder ? "Choose folder" : s.running ? "Stop server" : "Start server";
-
+  const action = s.running ? "Stop server" : "Start server";
+  const starting = s.running && !active;
+  const Network = host ? Wifi : WifiOff;
+  const status = active
+    ? "Server online"
+    : starting
+      ? "Starting…"
+      : s.error
+        ? "Could not start"
+        : "Server off";
+  const color = active ? t.success : s.error ? t.danger : t.muted;
+  const [reduce, setReduce] = useState(true);
+  function animate(toValue: number) {
+    if (!reduce) Animated.spring(scale, { toValue, useNativeDriver: true }).start();
+  }
   return (
-    <View
-      style={{
-        backgroundColor: "#102E32",
-        padding: t.gap + 3,
-        borderRadius: 30,
-        gap: spacing.large,
-      }}
-    >
-      <View style={{ ...row, justifyContent: "space-between" }}>
+    <Card>
+      <View style={{ ...row, justifyContent: "space-between", flexWrap: "wrap" }}>
         <View style={row}>
-          <View
-            style={{
-              width: 9,
-              height: 9,
-              borderRadius: 8,
-              backgroundColor: active ? "#71F0BE" : "#94AEB2",
-            }}
-          />
-          <T bold size={13} color="#F4FFFF">
-            {active ? "Sharing now" : s.running ? "Starting…" : "Server off"}
+          {starting ? (
+            <ActivityIndicator size="small" color={t.ink} />
+          ) : (
+            <View
+              style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }}
+            />
+          )}
+          <T bold size={14} color={color} accessibilityLiveRegion="polite">
+            {status}
           </T>
         </View>
-        <View style={row}>
-          <Wifi size={17} color="#B5D1D3" />
-          <T size={13} color="#C4DDDF">
+        <View style={{ ...row, flexShrink: 1 }}>
+          <Network size={16} color={t.muted} />
+          <T size={13} color={t.muted} style={{ flexShrink: 1 }}>
             {host || "No network"}
           </T>
         </View>
       </View>
-      <View style={{ alignItems: "center", gap: 12, paddingVertical: 6 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={action}
+        onLayout={() => void AccessibilityInfo.isReduceMotionEnabled().then(setReduce)}
+        onPressIn={() => animate(motion.pressScale)}
+        onPressOut={() => animate(1)}
+        onPress={toggle}
+        style={{ alignItems: "center", gap: 8 }}
+      >
         <Animated.View
           style={{
             transform: [{ scale }],
-            padding: 9,
+            padding: 10,
             borderRadius: 80,
-            borderColor: "#FFFFFF35",
-            borderWidth: 1,
-            backgroundColor: "#FFFFFF0A",
+            backgroundColor: t.tint,
+            borderColor: active ? t.a : t.line,
+            borderWidth: 2,
           }}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={action}
-            onPressIn={() =>
-              AccessibilityInfo.isReduceMotionEnabled().then((v) => {
-                if (!v)
-                  Animated.spring(scale, {
-                    toValue: motion.pressScale,
-                    useNativeDriver: true,
-                  }).start();
-              })
-            }
-            onPressOut={() =>
-              Animated.spring(scale, {
-                toValue: 1,
-                useNativeDriver: true,
-              }).start()
-            }
-            onPress={c.folder ? toggle : pick}
-            style={{
-              backgroundColor: active ? "#A1F0D1" : "#F3FBF9",
-              borderRadius: 64,
-              padding: 27,
-            }}
-          >
-            {c.folder ? (
-              <Power color="#103B39" size={46} strokeWidth={2.3} />
-            ) : (
-              <FolderOpen size={46} color="#103B39" />
-            )}
-          </Pressable>
+          <View style={{ backgroundColor: t.a, borderRadius: 64, padding: 23 }}>
+            <Power color={t.on} size={44} strokeWidth={2.3} />
+          </View>
         </Animated.View>
-        <T size={24} color="white" bold>
+        <T bold size={22}>
           {action}
         </T>
-        <T size={14} color="#BDD4D7" style={{ textAlign: "center" }}>
-          {c.folder
-            ? protocols.join(" + ") + "   ·   " + c.access
-            : "Pick what to share. Only this folder will be visible."}
+        <T size={14} color={t.muted}>
+          {protocols.join(" + ")} · {c.access}
         </T>
-      </View>
+      </Pressable>
       {active && <TransferStatistics s={s} />}
-    </View>
+    </Card>
   );
 }

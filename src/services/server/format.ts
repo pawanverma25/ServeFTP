@@ -1,3 +1,4 @@
-export function mb(n = 0) {
-  return (n / 1048576).toFixed(2) + " MB";
+export function amount(n: number) {
+  const i = Math.min(3, Math.floor(Math.log2(Math.max(1, n)) / 10));
+  return (n / 1024 ** i).toFixed(i ? 1 : 0) + " " + ["B", "KB", "MB", "GB"][i];
 }

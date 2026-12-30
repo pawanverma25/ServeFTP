@@ -1,8 +1,8 @@
-import { Pressable, View } from "react-native";
-import { Check } from "lucide-react-native";
-import { Card, Chips, Field, T } from "@components/ui";
-import { row } from "@theme";
+import { View, Pressable, useColorScheme } from "react-native";
+import { Check, Folder } from "lucide-react-native";
 import type { SettingsDraft } from "@domain";
+import { Chips, Field, T } from "@components/ui";
+import { row, theme, useT } from "@theme";
 import type { ChangeSetting } from "../types";
 const themes = ["System", "Light", "Dark", "AMOLED"] as const;
 export function AppearanceCard({
@@ -12,41 +12,76 @@ export function AppearanceCard({
   c: SettingsDraft;
   change: ChangeSetting;
 }) {
+  const t = useT();
+  const system = useColorScheme();
+  const dark = v.theme === "System" ? system === "dark" : v.theme !== "Light";
+  const valid = /^#[a-f0-9]{6}$/i.test(v.accent);
+  const preview = theme({ ...v, accent: valid ? v.accent : t.a }, dark);
+  const colors = [
+    ["Emerald", "#087C68"],
+    ["Ocean", "#385FC6"],
+    ["Iris", "#8250CB"],
+    ["Coral", "#CC5841"],
+    ["Honey", "#E7B43E"],
+    ["Android dynamic color", v.dynamic],
+  ];
+  const selected = colors.findIndex(
+    ([, color]) => color.toUpperCase() === v.accent.toUpperCase(),
+  );
   return (
-    <Card>
-      <T bold size={19}>
-        Appearance
-      </T>
+    <>
+      <View
+        style={{
+          ...row,
+          borderRadius: 16,
+          backgroundColor: preview.bg,
+          padding: preview.gap,
+        }}
+      >
+        <View style={{ backgroundColor: preview.a, padding: 12, borderRadius: 16 }}>
+          <Folder color={preview.on} size={20} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T color={preview.ink} bold>
+            Preview
+          </T>
+          <T color={preview.muted} size={13}>
+            {v.theme} · {colors[selected]?.[0] ?? "Custom"}
+          </T>
+        </View>
+      </View>
       <Chips
         items={themes}
         value={v.theme}
-        set={(x) => {
-          const mode = themes.find((t) => t === x);
+        set={(value) => {
+          const mode = themes.find((x) => x === value);
           if (mode) change("theme", mode);
         }}
       />
-      <View style={{ ...row, flexWrap: "wrap" }}>
-        {["#087C68", "#385FC6", "#8250CB", "#CC5841", "#E7B43E", v.dynamic].map(
-          (a, i) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: v.accent === a }}
-              accessibilityLabel={i === 5 ? "Android dynamic color" : a}
-              key={i}
-              onPress={() => change("accent", a)}
+      <View style={{ ...row, flexWrap: "wrap", gap: 4 }}>
+        {colors.map(([name, color], i) => (
+          <Pressable
+            key={name}
+            accessibilityRole="button"
+            accessibilityState={{ selected: i === selected }}
+            accessibilityLabel={name}
+            onPress={() => change("accent", color)}
+            style={{ padding: 5 }}
+          >
+            <View
               style={{
-                backgroundColor: a,
-                width: 36,
-                height: 36,
-                borderRadius: 22,
+                borderRadius: 24,
+                backgroundColor: color,
+                width: 38,
+                height: 38,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              {v.accent === a && <Check size={19} color="white" />}
-            </Pressable>
-          ),
-        )}
+              {i === selected && <Check color={preview.on} size={20} />}
+            </View>
+          </Pressable>
+        ))}
       </View>
       <Field
         value={v.accent}
@@ -56,8 +91,8 @@ export function AppearanceCard({
       <Chips
         items={["Comfortable", "Compact"]}
         value={v.compact ? "Compact" : "Comfortable"}
-        set={(x: string) => change("compact", x === "Compact")}
+        set={(x) => change("compact", x === "Compact")}
       />
-    </Card>
+    </>
   );
 }

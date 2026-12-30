@@ -1,5 +1,10 @@
-import { Chips, Field, T } from "@components/ui";
-import type { Filters } from "../utils/filterLogs";
+import { useState } from "react";
+import { View } from "react-native";
+import { CalendarDays, ListFilter } from "lucide-react-native";
+import { Btn, Chips, Field, T } from "@components/ui";
+import { row, useT } from "@theme";
+import { run } from "@services";
+import { initial, type Filters } from "../utils/filterLogs";
 export function LogFilters({
   filters: f,
   update,
@@ -9,33 +14,66 @@ export function LogFilters({
   update: (f: Filters) => void;
   categories: string[];
 }) {
+  const [open, toggle] = useState(false);
+  const t = useT();
+  const active = [
+    f.day,
+    f.level === "All" ? "" : f.level,
+    f.category === "All" ? "" : f.category,
+  ].filter(Boolean);
+  async function choose() {
+    const { DateTimePickerAndroid } =
+      await import("@react-native-community/datetimepicker");
+    DateTimePickerAndroid.open({
+      value: f.day ? new Date(f.day) : new Date(),
+      mode: "date",
+      timeZoneName: "UTC",
+      onValueChange: (_, date) => update({ ...f, day: date.toISOString().slice(0, 10) }),
+    });
+  }
   return (
     <>
       <Field
         label="Search messages or category"
         value={f.query}
-        set={(query: string) => update({ ...f, query })}
+        set={(query) => update({ ...f, query })}
         placeholder="Transfer, Auth, Server…"
       />
-      <Field
-        label="Date · UTC"
-        value={f.day}
-        set={(day: string) => update({ ...f, day })}
-        placeholder="YYYY-MM-DD"
-      />
-      <Chips
-        items={["All", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]}
-        value={f.level}
-        set={(level: string) => update({ ...f, level })}
-      />
-      {categories.length > 1 && (
+      <View style={{ ...row, flexWrap: "wrap" }}>
+        <Btn icon={ListFilter} action={() => toggle(!open)}>
+          {open ? "Hide filters" : "Filters"}
+        </Btn>
+        {(!!f.query || active.length > 0) && (
+          <Btn action={() => update(initial)}>Reset filters</Btn>
+        )}
+      </View>
+      {!open && active.length > 0 && (
+        <T color={t.muted} size={13}>
+          {active.join(" · ")}
+        </T>
+      )}
+      {open && (
         <>
-          <T bold>Category</T>
+          <Btn icon={CalendarDays} action={() => run(choose)}>
+            {f.day ? f.day + " · UTC" : "Choose date · UTC"}
+          </Btn>
+          {f.day && <Btn action={() => update({ ...f, day: "" })}>All dates</Btn>}
+          <T bold>Severity</T>
           <Chips
-            items={categories}
-            value={f.category}
-            set={(category: string) => update({ ...f, category })}
+            items={["All", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]}
+            value={f.level}
+            set={(level) => update({ ...f, level })}
           />
+          {categories.length > 1 && (
+            <>
+              <T bold>Category</T>
+              <Chips
+                items={categories}
+                value={f.category}
+                set={(category) => update({ ...f, category })}
+              />
+            </>
+          )}
         </>
       )}
     </>

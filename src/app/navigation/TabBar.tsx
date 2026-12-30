@@ -5,7 +5,15 @@ import { useT, row } from "@theme";
 export const tabs = ["Home", "Activity", "Logs", "Settings"];
 const icons = [House, Activity, ScrollText, Settings2];
 
-export function TabBar({ page, nav }: { page: number; nav: (n: number) => void }) {
+export function TabBar({
+  page,
+  nav,
+  count,
+}: {
+  count: number;
+  page: number;
+  nav: (n: number) => void;
+}) {
   const t = useT();
   return (
     <View
@@ -23,10 +31,19 @@ export function TabBar({ page, nav }: { page: number; nav: (n: number) => void }
         return (
           <Pressable
             accessibilityRole="tab"
+            accessibilityHint={
+              i === 1 && count ? count + " connected devices" : undefined
+            }
             accessibilityState={{ selected: i === page }}
             key={name}
             onPress={() => nav(i)}
-            style={{ alignItems: "center", flex: 1, gap: 4 }}
+            style={({ pressed }) => ({
+              alignItems: "center",
+              flex: 1,
+              gap: 4,
+              minHeight: 48,
+              opacity: pressed ? 0.65 : 1,
+            })}
           >
             <View
               style={{
@@ -37,6 +54,22 @@ export function TabBar({ page, nav }: { page: number; nav: (n: number) => void }
               }}
             >
               <Icon size={21} color={page === i ? t.on : t.muted} />
+              {i === 1 && count > 0 && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: -4,
+                    right: -6,
+                    backgroundColor: t.ink,
+                    borderRadius: 16,
+                    paddingHorizontal: 6,
+                  }}
+                >
+                  <T size={11} color={t.panel} bold>
+                    {count}
+                  </T>
+                </View>
+              )}
             </View>
             <T size={12} bold={i === page} color={page === i ? t.ink : t.muted}>
               {name}

@@ -59,3 +59,11 @@ func TestStartupAndTransport(t *testing.T) {
 		t.Fatal("server identity changed")
 	}
 }
+
+func TestSessionDuration(t *testing.T) {
+	s := Server{clients: map[string]client{"1": {ID: "1", started: time.Now().Add(-time.Second)}}}
+	var snapshot struct{ Clients []client }
+	if json.Unmarshal([]byte(s.Snapshot()), &snapshot) != nil || len(snapshot.Clients) != 1 || snapshot.Clients[0].ElapsedMS < 1000 {
+		t.Fatal("missing session duration")
+	}
+}
