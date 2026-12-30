@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+ <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+ <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+ <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>
+ <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32"/>
+ <application>
+  <service android:name=".Sharing" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+  <service android:name=".SwitchTile" android:exported="true" android:icon="@drawable/ic_serve" android:label="ServeFTP" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+   <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+   <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true"/>
+  </service>
+  <receiver android:name=".Widget" android:exported="false" android:label="ServeFTP">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/serve_widget"/>
+  </receiver>
+ </application>
+</manifest>

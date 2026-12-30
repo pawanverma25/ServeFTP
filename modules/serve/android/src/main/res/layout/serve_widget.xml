@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/serve_panel">
+ <TextView android:id="@+id/serve_title" android:textColor="@color/serve_ink" android:textStyle="bold" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ServeFTP"/>
+ <Button android:id="@+id/serve_toggle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Start"/>
+</LinearLayout>

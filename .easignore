@@ -1,0 +1,47 @@
+# Local development and generated outputs
+node_modules/
+/.tools/
+/.artifacts/
+/go/
+/bin/
+/go.zip
+/go-download.json
+.expo/
+/dist/
+/coverage/
+*.log
+*.tsbuildinfo
+.eslintcache
+
+# Expo native projects are generated. Keep modules/serve/android sources.
+/android/
+/ios/
+.gradle/
+.kotlin/
+.cxx/
+modules/serve/android/build/
+**/local.properties
+*.aar
+*.apk
+*.aab
+*.jar
+*.hprof
+
+# Local credentials
+.env*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+credentials.json
+
+# Editor caches and OS metadata
+.idea/
+.DS_Store
+Thumbs.db
+.git/
+.vscode/
+# EAS consumes the locally built Go engine.
+!/modules/serve/android/libs/engine.aar

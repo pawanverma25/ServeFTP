@@ -1,0 +1,12 @@
+appId: app.serveftp.mobile
+---
+- launchApp
+- tapOn: "Logs"
+- tapOn: "Pause"
+- assertVisible: "Resume"
+- tapOn: "Resume"
+- assertVisible: "Pause"
+- scrollUntilVisible:
+    element: "Clear logs"
+- tapOn: "Clear logs"
+- tapOn: "Cancel"

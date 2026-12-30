@@ -1,0 +1,12 @@
+appId: app.serveftp.mobile
+---
+- launchApp
+- assertVisible: "ServeFTP"
+- tapOn: "Activity"
+- assertVisible: "Connected devices"
+- tapOn: "Logs"
+- assertVisible: "Search messages or category"
+- tapOn: "Settings"
+- assertVisible: "Sharing"
+- tapOn: "Home"
+- assertVisible: "ServeFTP"

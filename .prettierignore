@@ -1,0 +1,15 @@
+node_modules
+android/
+**/android/build/
+.tools
+.artifacts
+dist
+.expo
+.vscode
+package-lock.json
+engine
+*.md
+*.yml
+*.yaml
+*.jar
+*.aar

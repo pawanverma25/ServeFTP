@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "ServeFTP",
+    "slug": "serveftp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "app.serveftp.mobile",
+      "allowBackup": false
+    },
+    "plugins": [
+      "./plugins/withServe",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2b207133-1f20-476b-8a94-eb1bf7948c09"
+      }
+    },
+    "owner": "hellboundhero"
+  }
+}
