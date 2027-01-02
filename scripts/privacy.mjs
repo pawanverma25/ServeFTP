@@ -1,27 +1,77 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 const read = (p) => readFileSync(p, "utf8").replaceAll("\r", "");
-const parts = read("PRIVACY_POLICY.md")
+const parts = [];
+const plain = (s) => s.replaceAll("**", "");
+const inline = (s) =>
+  s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/https:\/\/github\.com\/[\w/-]+/g, '<a href="$&">$&</a>');
+const html = read("PRIVACY_POLICY.md")
   .trim()
   .split(/\n\n+/)
-  .map((s) => s.replaceAll("\n", " "));
-const html = parts
-  .map((p) => {
-    const tag = p.startsWith("# ") ? "h1" : p.startsWith("## ") ? "h2" : "p";
-    return (
-      "<" +
-      tag +
-      ">" +
-      p.replace(/^#+ /, "").replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
-      "</" +
-      tag +
-      ">"
-    );
+  .map((block) => {
+    const lines = block.split("\n");
+    if (block.startsWith("|")) {
+      const rows = lines
+        .filter((_, i) => i !== 1)
+        .map((line) =>
+          line
+            .slice(1, -1)
+            .split("|")
+            .map((cell) => cell.trim()),
+        );
+      assert(rows.every((row) => row.length === 2));
+      for (const [access, purpose] of rows.slice(1)) parts.push(access + " — " + purpose);
+      return (
+        "<table>" +
+        rows
+          .map(([a, b], i) =>
+            i === 0
+              ? "<tr><th>" + inline(a) + "</th><th>" + inline(b) + "</th></tr>"
+              : "<tr><th scope='row'>" +
+                inline(a) +
+                "</th><td>" +
+                inline(b) +
+                "</td></tr>",
+          )
+          .join("") +
+        "</table>"
+      );
+    }
+    if (block.startsWith("- ")) {
+      const items = lines.map((line) => line.slice(2));
+      parts.push(...items.map((item) => "• " + plain(item)));
+      return (
+        "<ul>" + items.map((item) => "<li>" + inline(item) + "</li>").join("") + "</ul>"
+      );
+    }
+    const note = block.startsWith("> [!NOTE]");
+    const text = note
+      ? lines
+          .slice(1)
+          .map((line) => line.replace(/^> ?/, ""))
+          .join(" ")
+      : lines.join(" ");
+    parts.push(plain(text));
+    const tag = note
+      ? "aside"
+      : text.startsWith("# ")
+        ? "h1"
+        : text.startsWith("## ")
+          ? "h2"
+          : "p";
+    return "<" + tag + ">" + inline(text.replace(/^#+ /, "")) + "</" + tag + ">";
   })
   .join("\n");
+assert.equal(parts.filter((p) => p.startsWith("## ")).length, 8);
+assert(!parts.some((p) => p.includes("[!NOTE]") || p.includes("**")));
 const outputs = {
   "docs/privacy/index.html":
-    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ServeFTP Privacy Policy</title><style>body{max-width:44rem;margin:auto;padding:2rem;font:1rem/1.65 system-ui;color:#142824}h2{margin-top:2rem}</style><main>' +
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ServeFTP Privacy Policy</title><style>body{max-width:44rem;margin:auto;padding:2rem;font:1rem/1.65 system-ui;color:#142824}h2{margin-top:2rem}aside{padding:1rem;background:#edf7f4;border-left:4px solid #087c68}table{border-collapse:collapse}td,th{border:1px solid #aac5bc;text-align:left;vertical-align:top;padding:.55rem}body{overflow-wrap:anywhere}</style><main>' +
     html +
     "</main></html>\n",
   "src/features/settings/policy.ts":
