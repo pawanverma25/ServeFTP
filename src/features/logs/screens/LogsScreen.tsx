@@ -63,7 +63,17 @@ export function LogsScreen({ status }: { status: State }) {
         <T size={13} color={t.muted}>
           Database · {(status.usage / 1048576).toFixed(2)} MB
         </T>
-        <Btn action={() => run(() => api.option("verbose"))}>
+        <T size={13}>
+          Recording is local. Turning it off keeps existing events until cleared or
+          expired.
+        </T>
+        <Btn action={() => run(() => api.logging(status.logging === false))}>
+          {status.logging === false ? "Enable local logging" : "Disable local logging"}
+        </Btn>
+        <Btn
+          disabled={status.logging === false}
+          action={() => run(() => api.option("verbose"))}
+        >
           {status.verbose ? "Disable verbose logs" : "Verbose logs for 15 minutes"}
         </Btn>
         <Btn

@@ -54,6 +54,7 @@ const serviceSchema = z.strictObject({
   hotspot: z.string().optional(),
   usage: count,
   verbose: z.boolean(),
+  logging: z.boolean().optional(),
   preferences: z.boolean().optional(),
 });
 

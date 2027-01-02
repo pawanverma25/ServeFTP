@@ -1,3 +1,4 @@
+import { policy } from "../policy";
 import { useEffect, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import {
@@ -7,6 +8,7 @@ import {
   Palette,
   SlidersHorizontal,
   FileText,
+  Shield,
   Cable,
 } from "lucide-react-native";
 import { api, numbers, run, validate } from "@services";
@@ -205,6 +207,35 @@ export function SettingsScreen({
         >
           {numberField("days")}
           {numberField("mb")}
+        </SettingsGroup>
+      </Card>
+      <Card>
+        <SettingsGroup
+          title="Privacy"
+          icon={Shield}
+          summary="Privacy policy and app data"
+        >
+          {policy.map((p, i) => (
+            <T key={i} size={p.startsWith("#") ? 18 : 14} bold={p.startsWith("#")}>
+              {p.replace(/^#+ /, "")}
+            </T>
+          ))}
+          <Btn
+            danger
+            disabled={s.running}
+            action={() =>
+              Alert.alert(
+                "Delete app data?",
+                "Android will close ServeFTP and remove settings, credentials, server identity, folder access and logs. Shared files and external copies remain.",
+                [
+                  { text: "Cancel" },
+                  { text: "Delete", style: "destructive", onPress: () => run(api.reset) },
+                ],
+              )
+            }
+          >
+            Delete app data
+          </Btn>
         </SettingsGroup>
       </Card>
       {!!error && (

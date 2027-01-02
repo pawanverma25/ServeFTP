@@ -5,6 +5,7 @@ if (!npm) throw new Error("Run npm run verify from the repository root.");
 for (const task of [
   "format:check",
   "branding:check",
+  "privacy:check",
   "lint",
   "lint:kotlin",
   "typecheck",

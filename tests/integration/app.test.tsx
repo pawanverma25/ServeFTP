@@ -30,6 +30,8 @@ it("navigates and filters diagnostics", async () => {
   expect(screen.getByText("Connected devices")).toBeTruthy();
   fireEvent.press(screen.getByText("Logs"));
   await screen.findByText("Login rejected");
+  fireEvent.press(screen.getByText("Disable local logging"));
+  expect(ServeModule.logging).toHaveBeenCalledWith(false);
   fireEvent.press(screen.getByText("Pause"));
   expect(screen.getByText("Resume")).toBeTruthy();
   fireEvent.changeText(screen.getByLabelText("Search messages or category"), "login");

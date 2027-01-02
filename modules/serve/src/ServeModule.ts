@@ -13,6 +13,8 @@ export interface NativeServe {
   toggle(): Promise<void>;
   random(): Promise<string>;
   option(name: SystemOption): Promise<void>;
+  reset(): Promise<void>;
+  logging(enabled: boolean): Promise<void>;
   clear(): Promise<void>;
   pick(): Promise<string | null>;
   disconnect(id: string): Promise<void>;

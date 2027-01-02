@@ -21,6 +21,18 @@ for (const entry of [
 
 if (apk) {
   const sdk = join(process.env.ANDROID_HOME, "build-tools", "37.0.0");
+  const permissions = run(
+    join(sdk, windows ? "aapt.exe" : "aapt"),
+    ["dump", "permissions", artifact],
+    root,
+    true,
+  );
+  if (
+    /READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW|AD_ID|ACCESS_BACKGROUND_LOCATION/.test(
+      permissions,
+    )
+  )
+    throw Error("Unexpected permission in release APK");
   run("java", [
     "-jar",
     join(sdk, "lib", "apksigner.jar"),

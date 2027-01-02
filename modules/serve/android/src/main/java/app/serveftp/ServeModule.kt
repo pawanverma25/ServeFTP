@@ -1,5 +1,6 @@
 package app.serveftp
 
+import android.app.ActivityManager
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -94,6 +95,7 @@ class ServeModule : Module() {
                     .put("ips", JSONArray(NetworkMonitor.addresses()))
                     .put("error", ServerController.problem)
                     .put("usage", LogRepository.usage(ctx))
+                    .put("logging", LogRepository.enabled(ctx))
                     .put("verbose", LogRepository.isVerbose(ctx))
                 hotspot.credentials()?.let { o.put("hotspot", it) }
                 o.toString()
@@ -105,6 +107,13 @@ class ServeModule : Module() {
             }
             AsyncFunction("random") { CredentialStore.random(15) }
             AsyncFunction("logs") { limit: Int -> LogRepository.read(ctx, limit) }
+            AsyncFunction("reset") {
+                check(!ServerController.running && picking == null) { "Stop sharing before clearing app data." }
+                check(
+                    ctx.getSystemService(ActivityManager::class.java).clearApplicationUserData(),
+                ) { "Use Android Settings to clear app storage." }
+            }
+            AsyncFunction("logging") { enabled: Boolean -> LogRepository.setEnabled(ctx, enabled) }
             AsyncFunction("clear") { LogRepository.clear(ctx) }
             AsyncFunction("event") { name: String -> LogRepository.event(ctx, name) }
             AsyncFunction("option") { name: String ->

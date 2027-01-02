@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run branding:check
+      - run: npm run privacy:check
       - run: npm run lint
       - run: npm run lint:kotlin
       - run: npm run typecheck

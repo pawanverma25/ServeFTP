@@ -36,6 +36,8 @@ export const api = {
   },
   event: (event: AppEvent) => ServeModule.event(event),
   option: (option: SystemOption) => ServeModule.option(option),
+  reset: () => ServeModule.reset(),
+  logging: (enabled: boolean) => ServeModule.logging(enabled),
   clear: () => ServeModule.clear(),
   toggle: () => ServeModule.toggle(),
   pick: () => ServeModule.pick(),

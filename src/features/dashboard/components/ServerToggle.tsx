@@ -95,6 +95,12 @@ export function ServerToggle({
           {protocols.join(" + ")} · {c.access}
         </T>
       </Pressable>
+      {!s.running && (
+        <T size={13}>
+          Sharing continues in the background. Local network access lets devices connect.
+          Notifications provide a stop control.
+        </T>
+      )}
       {active && <TransferStatistics s={s} />}
     </Card>
   );

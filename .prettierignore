@@ -13,3 +13,6 @@ engine
 *.yaml
 *.jar
 *.aar
+
+docs/privacy/index.html
+src/features/settings/policy.ts

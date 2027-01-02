@@ -4,6 +4,7 @@
   "description": "Local FTPS and SFTP file sharing for Android",
   "main": "index.js",
   "scripts": {
+    "privacy:check": "node scripts/privacy.mjs",
     "branding:generate": "node scripts/branding.mjs --write",
     "branding:check": "node scripts/branding.mjs",
     "lint:kotlin": "node scripts/verify/kotlin.mjs",

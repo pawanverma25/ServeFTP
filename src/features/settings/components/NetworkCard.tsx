@@ -25,11 +25,15 @@ export function NetworkCard({
         address.
       </T>
       <Btn action={() => run(() => api.option("wifi"))}>Android network settings</Btn>
+      <T size={13}>
+        Creating a hotspot requires Nearby devices or, on older Android versions, location
+        permission. ServeFTP does not read GPS coordinates.
+      </T>
       <Btn
         disabled={s.running}
         action={() =>
           run(async () => {
-            await permissions(true);
+            if (!s.hotspot) await permissions(true);
             await api.option("hotspot");
           })
         }

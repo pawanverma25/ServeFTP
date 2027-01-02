@@ -129,3 +129,21 @@ it("adapts accent contrast, OLED background and density", () => {
   expect(black.on).toBe("#FFFFFF");
   expect(white.gap).toBeLessThan(black.gap);
 });
+
+it("shows the offline policy and requires confirmation to delete app storage", () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  render(
+    <SettingsScreen
+      c={settings}
+      s={statusSchema.parse(stopped)}
+      pick={jest.fn()}
+      save={jest.fn()}
+    />,
+  );
+  fireEvent.press(screen.getByText("Privacy"));
+  expect(screen.getByText("ServeFTP Privacy Policy")).toBeTruthy();
+  fireEvent.press(screen.getByText("Delete app data"));
+  expect(ServeModule.reset).not.toHaveBeenCalled();
+  alert.mock.calls[0][2]?.find((b) => b.text === "Delete")?.onPress?.();
+  expect(ServeModule.reset).toHaveBeenCalledTimes(1);
+});

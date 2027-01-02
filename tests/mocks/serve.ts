@@ -7,6 +7,8 @@ export const ServeModule: jest.Mocked<NativeServe> = {
   event: jest.fn().mockResolvedValue(undefined),
   option: jest.fn().mockResolvedValue(undefined),
   save: jest.fn().mockResolvedValue(undefined),
+  reset: jest.fn().mockResolvedValue(undefined),
+  logging: jest.fn().mockResolvedValue(undefined),
   clear: jest.fn().mockResolvedValue(undefined),
   toggle: jest.fn().mockResolvedValue(undefined),
   pick: jest.fn().mockResolvedValue(null),
