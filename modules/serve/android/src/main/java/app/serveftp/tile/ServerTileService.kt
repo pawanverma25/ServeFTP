@@ -1,6 +1,7 @@
 package app.serveftp.tile
 
 import android.app.PendingIntent
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -29,17 +30,26 @@ open class ServerTileService : TileService() {
 
     override fun onClick() {
         LogRepository.log(this, "INFO", "Tile", "Toggle requested")
-        if (!SettingsRepository.isReady(this)) {
-            val i = launch(this)
-            if (Build.VERSION.SDK_INT >= 34) {
-                startActivityAndCollapse(PendingIntent.getActivity(this, 2, i, PendingIntent.FLAG_IMMUTABLE))
-            } else {
-                startActivityAndCollapse(i)
-            }
-        } else if (isLocked && !ServerController.running) {
-            unlockAndRun { toggle(this) }
-        } else {
+        if (ServerController.running) {
             toggle(this)
+        } else if (isLocked) {
+            unlockAndRun { startSharing() }
+        } else {
+            startSharing()
+        }
+    }
+
+    private fun startSharing() {
+        val intent =
+            if (SettingsRepository.isReady(this)) {
+                Intent(this, StartSharingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            } else {
+                launch(this)
+            }
+        if (Build.VERSION.SDK_INT >= 34) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 2, intent, PendingIntent.FLAG_IMMUTABLE))
+        } else {
+            startActivityAndCollapse(intent)
         }
     }
 }

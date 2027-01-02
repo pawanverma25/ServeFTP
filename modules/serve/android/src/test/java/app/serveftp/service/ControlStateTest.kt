@@ -11,7 +11,7 @@ class ControlStateTest {
         assertEquals(ControlState.SETUP, controlState(false, false, false, "Error"))
         assertEquals(ControlState.OFF, controlState(true, false, false, "Idle shutdown"))
         assertEquals(ControlState.OFF, controlState(true, false, false, ""))
-        assertEquals("Needs attention", controlState(true, false, false, "Error").subtitle(2))
+        assertEquals("Error", controlState(true, false, false, "Error").subtitle(2))
     }
 
     @Test

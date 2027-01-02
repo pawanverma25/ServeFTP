@@ -14,8 +14,6 @@ internal enum class ControlState(
 
     fun subtitle(connections: Int): String =
         when {
-            this == ERROR -> "Needs attention"
-            this == SETUP -> "Set up sharing"
             this == ON && connections == 1 -> "1 connection"
             this == ON && connections > 1 -> "$connections connections"
             else -> label
