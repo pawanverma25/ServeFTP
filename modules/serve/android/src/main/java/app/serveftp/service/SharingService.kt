@@ -10,6 +10,7 @@ import app.serveftp.logging.LogRepository
 import app.serveftp.network.NetworkMonitor
 import app.serveftp.notification.ServerNotification
 import app.serveftp.server.ServerController.address
+import app.serveftp.server.ServerController.connections
 import app.serveftp.server.ServerController.ports
 import app.serveftp.server.ServerController.problem
 import app.serveftp.server.ServerController.refresh
@@ -40,7 +41,7 @@ open class SharingService : Service() {
     @Volatile private var cancelled = false
     private var idleSince = 0L
     private var auto = 0
-    private var count = -1
+    private var firstSample = true
     private var previousTime = 0L
     private var previousUp = 0L
     private var previousDown = 0L
@@ -116,8 +117,9 @@ open class SharingService : Service() {
         val next = "$summary\n↑ $upload    ↓ $download"
         val changed = stats != next
         stats = next
-        if (n != count) {
-            count = n
+        if (firstSample || n != connections) {
+            firstSample = false
+            connections = n
             getSystemService(
                 NotificationManager::class.java,
             ).notify(42, ServerNotification.create(this, summary))
@@ -143,6 +145,7 @@ open class SharingService : Service() {
         server = null
         running = false
         stats = ""
+        connections = 0
         worker.execute {
             old?.stop()
             LogRepository.log(this, "INFO", "Server", "Stopped")

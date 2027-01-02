@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import app.serveftp.R
 import app.serveftp.Sharing
 import app.serveftp.server.ServerController.launch
@@ -21,7 +22,7 @@ internal object ServerNotification {
         return Notification
             .Builder(context, "share")
             .setSmallIcon(R.drawable.ic_serve)
-            .setContentTitle("Secure file sharing")
+            .setContentTitle("ServeFTP · Secure sharing")
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -32,7 +33,7 @@ internal object ServerNotification {
             .addAction(
                 Notification.Action
                     .Builder(
-                        null,
+                        Icon.createWithResource(context, R.drawable.ic_serve),
                         "Stop sharing",
                         PendingIntent.getService(context, 1, Intent(context, Sharing::class.java).setAction("stop"), flags),
                     ).build(),

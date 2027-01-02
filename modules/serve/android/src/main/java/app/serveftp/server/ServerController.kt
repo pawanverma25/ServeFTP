@@ -27,13 +27,9 @@ internal object ServerController {
 
     @Volatile var stats = ""
 
-    fun status(ready: Boolean) =
-        when {
-            server != null -> "On"
-            running -> "Starting…"
-            !ready -> "Set up"
-            else -> "Off"
-        }
+    @Volatile var connections = 0
+
+    fun control(ready: Boolean) = controlState(ready, running, server != null, problem)
 
     val worker = Executors.newSingleThreadExecutor()
 
@@ -55,6 +51,7 @@ internal object ServerController {
         ) {
             problem = "Open ServeFTP to start sharing"
             LogRepository.log(c, "ERROR", "Server", problem)
+            refresh(c)
         }
     }
 

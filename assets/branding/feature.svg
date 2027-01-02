@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+  <rect width="1024" height="500" fill="#000"/>
+  <g fill="none" stroke="#333" stroke-width="1.5">
+    <circle cx="773" cy="250" r="147"/>
+    <circle cx="773" cy="250" r="190"/>
+    <circle cx="773" cy="250" r="233"/>
+    <circle cx="773" cy="250" r="276"/>
+  </g>
+  <g fill="white">
+    <circle cx="609" cy="154" r="5"/>
+    <circle cx="923" cy="428" r="7"/>
+    <circle cx="817" cy="110" r="4"/>
+  </g>
+  <g font-family="Inter" fill="white">
+    <text x="76" y="261" font-size="87" font-weight="700" letter-spacing="-4">ServeFTP</text>
+    <text x="80" y="318" font-size="25" font-weight="500" fill="#ccc" letter-spacing="-0.5">Secure file sharing. Made simple.</text>
+  </g>
+  <g transform="translate(653 130) scale(10)">
+    <image href="mark.svg" width="24" height="24"/>
+  </g>
+</svg>

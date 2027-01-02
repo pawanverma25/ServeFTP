@@ -1,4 +1,5 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:previewLayout="@layout/serve_widget"
     android:initialLayout="@layout/serve_widget"
     android:minWidth="110dp"
     android:minHeight="48dp"

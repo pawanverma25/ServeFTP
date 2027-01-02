@@ -1,9 +1,11 @@
 package app.serveftp.tile
 
 import android.app.PendingIntent
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import app.serveftp.R
 import app.serveftp.logging.LogRepository
 import app.serveftp.server.ServerController
 import app.serveftp.server.ServerController.launch
@@ -13,9 +15,11 @@ import app.serveftp.storage.SettingsRepository
 open class ServerTileService : TileService() {
     override fun onStartListening() {
         qsTile?.apply {
-            state = if (ServerController.running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            val control = ServerController.control(SettingsRepository.isReady(this@ServerTileService))
+            icon = Icon.createWithResource(this@ServerTileService, R.drawable.ic_serve)
+            state = if (control.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             label = "ServeFTP"
-            val status = ServerController.status(SettingsRepository.isReady(this@ServerTileService))
+            val status = control.subtitle(ServerController.connections)
             contentDescription = "ServeFTP, $status"
             if (Build.VERSION.SDK_INT >= 29) subtitle = status
             if (Build.VERSION.SDK_INT >= 30) stateDescription = status

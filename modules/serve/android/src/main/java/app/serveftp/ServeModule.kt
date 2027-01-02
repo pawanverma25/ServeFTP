@@ -50,6 +50,7 @@ class ServeModule : Module() {
             AsyncFunction("save") { raw: String ->
                 SettingsRepository.update(ctx, JSONObject(raw))
                 LogRepository.log(ctx, "INFO", "Settings", "Preferences saved")
+                if (!ServerController.running) ServerController.problem = ""
                 ServerController.refresh(ctx)
             }
             AsyncFunction("pick") { p: Promise ->
@@ -68,6 +69,7 @@ class ServeModule : Module() {
                         } else {
                             val label = SettingsRepository.chooseFolder(ctx, uri, (result.data?.flags ?: 1) and 3)
                             LogRepository.log(ctx, "INFO", "Storage", "Folder selected")
+                            if (!ServerController.running) ServerController.problem = ""
                             ServerController.refresh(ctx)
                             p?.resolve(label)
                         }

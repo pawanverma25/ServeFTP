@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import app.serveftp.R
 import app.serveftp.Widget
 import app.serveftp.logging.LogRepository
+import app.serveftp.server.ControlState
 import app.serveftp.server.ServerController
 import app.serveftp.server.ServerController.launch
 import app.serveftp.server.ServerController.toggle
@@ -47,16 +48,24 @@ open class ServerWidgetProvider : AppWidgetProvider() {
     ) {
         if (ids.isEmpty()) return
         val ready = SettingsRepository.isReady(c)
-        val status = ServerController.status(ready)
-        val action =
-            when {
-                ServerController.running -> "Stop"
-                ready -> "Start"
-                else -> "Set up"
+        val state = ServerController.control(ready)
+        val glyph =
+            when (state) {
+                ControlState.ON -> R.drawable.serve_on
+                ControlState.OFF -> R.drawable.serve_off
+                ControlState.STARTING -> R.drawable.serve_starting
+                ControlState.SETUP -> R.drawable.serve_setup
+                ControlState.ERROR -> R.drawable.serve_error
             }
+        val threshold =
+            (
+                54 *
+                    c.resources.configuration.fontScale
+                        .coerceAtLeast(1f) + 56
+            ).coerceAtMost(218f)
         val open = PendingIntent.getActivity(c, 3, launch(c), PendingIntent.FLAG_IMMUTABLE)
         val switch =
-            if (ready) {
+            if (ready || state.active) {
                 PendingIntent.getBroadcast(c, 4, Intent(c, Widget::class.java).setAction("toggle"), PendingIntent.FLAG_IMMUTABLE)
             } else {
                 open
@@ -66,11 +75,11 @@ open class ServerWidgetProvider : AppWidgetProvider() {
             compact: Boolean,
             expanded: Boolean,
         ) = RemoteViews(c.packageName, R.layout.serve_widget).apply {
-            setViewVisibility(R.id.serve_title, if (compact) View.GONE else View.VISIBLE)
-            setTextViewText(R.id.serve_title, "ServeFTP\n$status")
-            setTextViewText(R.id.serve_toggle, if (compact) status else action)
-            setContentDescription(R.id.serve_toggle, "ServeFTP, $status. $action")
-            setViewVisibility(R.id.serve_stats, if (expanded) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.serve_labels, if (compact) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.serve_status, state.label)
+            setImageViewResource(R.id.serve_toggle, glyph)
+            setContentDescription(R.id.serve_toggle, "ServeFTP, ${state.label}. ${state.action}")
+            setViewVisibility(R.id.serve_stats, if (expanded && state == ControlState.ON) View.VISIBLE else View.GONE)
             setTextViewText(R.id.serve_stats, ServerController.stats)
             setOnClickPendingIntent(R.id.serve_panel, if (compact) switch else open)
             setOnClickPendingIntent(R.id.serve_toggle, switch)
@@ -80,7 +89,7 @@ open class ServerWidgetProvider : AppWidgetProvider() {
             val sizes =
                 mapOf(
                     SizeF(48f, 48f) to layout(true, false),
-                    SizeF(110f, 48f) to layout(false, false),
+                    SizeF(threshold, 48f) to layout(false, false),
                     SizeF(220f, 100f) to layout(false, true),
                 )
             m.updateAppWidget(ids, RemoteViews(sizes))
@@ -88,8 +97,8 @@ open class ServerWidgetProvider : AppWidgetProvider() {
             for (id in ids) {
                 val options = m.getAppWidgetOptions(id)
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-                val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-                m.updateAppWidget(id, layout(width < 110, width >= 220 && height >= 100))
+                val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                m.updateAppWidget(id, layout(width < threshold, width >= 220 && height >= 100))
             }
         }
     }

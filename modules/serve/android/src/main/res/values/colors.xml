@@ -1,1 +1,4 @@
-<resources><color name="serve_surface">#E1F5ED</color><color name="serve_ink">#103C38</color></resources>
+<resources>
+    <color name="serve_surface">#F7F7F7</color>
+    <color name="serve_ink">#151515</color>
+</resources>

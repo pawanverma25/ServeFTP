@@ -4,12 +4,26 @@
     "slug": "serveftp",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icons/launcher.png",
     "android": {
       "package": "app.serveftp.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/foreground.png",
+        "monochromeImage": "./assets/icons/monochrome.png",
+        "backgroundColor": "#000000"
+      },
       "allowBackup": false
     },
     "plugins": [
       "./plugins/withServe",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/splash/logo.png",
+          "imageWidth": 160
+        }
+      ],
       [
         "expo-build-properties",
         {

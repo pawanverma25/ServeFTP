@@ -2,8 +2,9 @@ const { withAndroidManifest } = require("expo/config-plugins");
 module.exports = (config) =>
   withAndroidManifest(config, (config) => {
     const app = config.modResults.manifest.application[0];
-    app.$["android:icon"] = "@drawable/serve_launcher";
-    app.$["android:roundIcon"] = "@drawable/serve_launcher";
+    // In-place prebuilds may retain references to the retired launcher drawable.
+    app.$["android:icon"] = "@mipmap/ic_launcher";
+    app.$["android:roundIcon"] = "@mipmap/ic_launcher_round";
     const activity = app.activity.find((a) =>
       a.$["android:name"].endsWith("MainActivity"),
     );
